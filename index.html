@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>App Market</title>
+  <!-- Load Tailwind CSS for responsive dark-mode UI -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Lucide icons for upload slots and standard vector icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Load Inter and Plus Jakarta Sans fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            bgBase: '#0B0E14',
+            surface: '#121722',
+            surfaceHover: '#192030',
+            stroke: '#1F293D',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0B0E14;
+      color: #F8FAFC;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .squircle {
+      border-radius: 24%;
+    }
+
+    .store-card {
+      background: linear-gradient(180deg, #141A27 0%, #0F141F 100%);
+      border: 1px solid #1F293D;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .store-card:hover {
+      border-color: rgba(99, 102, 241, 0.55);
+      box-shadow: 0 12px 24px -8px rgba(99, 102, 241, 0.25);
+      transform: translateY(-2px);
+    }
+    .store-card:active {
+      transform: scale(0.985);
+    }
+
+    .glass-bar {
+      background: rgba(11, 14, 20, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter {
+      animation: viewFadeIn 0.22s ease-out forwards;
+    }
+
+    @keyframes barShimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .shimmer-effect::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      animation: barShimmer 1.2s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-[#0B0E14] text-slate-100 antialiased">
+
+  <!-- Splash Screen with Official App Market Logo and 0% to 100% Progress -->
+  <div id="splash-screen" class="fixed inset-0 z-50 bg-[#0B0E14] flex flex-col items-center justify-center p-6 transition-opacity duration-500">
+    <div class="w-24 h-24 squircle bg-surface border border-indigo-500/40 p-2.5 flex items-center justify-center shadow-2xl shadow-indigo-950/70 mb-5">
+      <img
+        src="https://i.ibb.co.com/Y7RtQ25t/app-market-logo.png"
+        alt="App Market Logo"
+        class="w-full h-full object-contain rounded-2xl"
+      />
+    </div>
+    <h1 class="font-display font-extrabold text-2xl tracking-tight text-white">App Market</h1>
+    <div class="w-48 h-1.5 bg-surface rounded-full overflow-hidden border border-stroke mt-5">
+      <div id="splash-progress-fill" class="h-full w-0 bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-400 rounded-full transition-all duration-100"></div>
+    </div>
+    <span id="splash-progress-text" class="text-xs font-bold text-indigo-400 mt-2.5 tabular-nums">0%</span>
+  </div>
+
+  <!-- Main Mobile-First App Shell -->
+  <div class="w-full max-w-xl min-h-screen bg-bgBase border-x border-stroke flex flex-col relative pb-24 shadow-2xl shadow-black">
+
+    <!-- Clean Top Header (Only 'App Market' title after splash; no logo or tagline) -->
+    <header class="sticky top-0 z-30 glass-bar border-b border-stroke px-4 py-3.5 flex items-center justify-between">
+      <button type="button" id="header-title-btn" class="text-left focus:outline-none">
+        <span class="font-display font-extrabold text-xl tracking-tight text-white hover:text-indigo-300 transition-colors">App Market</span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="header-search-btn"
+          aria-label="Search Apps"
+          class="p-2 rounded-full bg-surface hover:bg-surfaceHover border border-stroke text-slate-300 hover:text-white transition"
+        >
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </button>
+        <button
+          type="button"
+          id="header-account-btn"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface hover:bg-surfaceHover border border-stroke text-xs font-semibold text-slate-200 transition"
+        >
+          <span>Account</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dynamic View Container -->
+    <main id="app-viewport" class="flex-1 px-4 pt-4 space-y-5"></main>
+
+    <!-- Fixed 3-Tab Bottom Navigation: Home, Apps, Account -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-xl z-40 glass-bar border-t border-stroke px-4 py-2">
+      <div class="grid grid-cols-3 gap-2">
+        <button
+          type="button"
+          data-tab="home"
+          id="tab-home"
+          class="flex flex-col items-center justify-center py-2 rounded-2xl text-xs font-bold transition-all bg-indigo-600/20 text-indigo-300 border border-indigo-500/35"
+        >
+          <i data-lucide="home" class="w-5 h-5 mb-0.5"></i>
+          <span>Home</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="apps"
+          id="tab-apps"
+          class="flex flex-col items-center justify-center py-2 rounded-2xl text-xs font-bold transition-all text-slate-400 hover:text-slate-200 border border-transparent"
+        >
+          <i data-lucide="layout-grid" class="w-5 h-5 mb-0.5"></i>
+          <span>Apps</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="account"
+          id="tab-account"
+          class="flex flex-col items-center justify-center py-2 rounded-2xl text-xs font-bold transition-all text-slate-400 hover:text-slate-200 border border-transparent"
+        >
+          <i data-lucide="user" class="w-5 h-5 mb-0.5"></i>
+          <span>Account</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Full-Screen Screenshot Lightbox Viewer -->
+  <div id="screenshot-lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-md p-4">
+    <div id="lightbox-panel" class="w-full max-w-sm bg-surface border border-stroke rounded-3xl overflow-hidden shadow-2xl view-enter">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-stroke">
+        <span id="lightbox-caption" class="text-xs font-bold text-slate-200 truncate">Screenshot</span>
+        <button type="button" id="close-lightbox-btn" class="p-1.5 rounded-xl bg-bgBase hover:bg-slate-800 text-slate-300">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-3 bg-bgBase flex items-center justify-center">
+        <img id="lightbox-image" src="" alt="Screenshot Full View" class="w-full max-h-[72vh] object-contain rounded-2xl" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Brief Status Toast Container -->
+  <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-xs px-4"></div>
+
+  <!-- Firebase JS SDK v13.4.0 Integration with Firestore + localStorage Fallback -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      onSnapshot,
+      increment,
+      arrayUnion
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDTOecAPjfq4JE_cZ8QQz4xhZwNF6AtWoY",
+      authDomain: "appbazar-a4a99.firebaseapp.com",
+      projectId: "appbazar-a4a99",
+      storageBucket: "appbazar-a4a99.firebasestorage.app",
+      messagingSenderId: "817467730729",
+      appId: "1:817467730729:web:6de5511821f74adf1e2538",
+      measurementId: "G-XMFDJE7C5T"
+    };
+
+    let firebaseApp = null;
+    let analytics = null;
+    let db = null;
+
+    try {
+      firebaseApp = initializeApp(firebaseConfig);
+      db = getFirestore(firebaseApp);
+      if (typeof window !== 'undefined' && location.protocol !== 'file:') {
+        analytics = getAnalytics(firebaseApp);
+      }
+    } catch (err) {
+      console.warn('Firebase fallback mode active:', err);
+    }
+
+    function trackEvent(name, params) {
+      try {
+        if (analytics) {
+          logEvent(analytics, name, params || {});
+        }
+      } catch (_e) {}
+    }
+
+    function subscribeApps(onUpdate) {
+      if (!db) return function () {};
+      try {
+        const appsRef = collection(db, 'app_market_apps');
+        return onSnapshot(
+          appsRef,
+          function (snap) {
+            const list = [];
+            snap.forEach(function (d) {
+              const item = d.data();
+              if (item && item.id) list.push(item);
+            });
+            list.sort(function (a, b) {
+              return (b.createdAt || 0) - (a.createdAt || 0);
+            });
+            onUpdate(list);
+          },
+          function (_err) {}
+        );
+      } catch (_err) {
+        return function () {};
+      }
+    }
+
+    async function saveAppDoc(appData) {
+      if (!db || !appData || !appData.id) return;
+      try {
+        await setDoc(doc(db, 'app_market_apps', appData.id), appData, { merge: true });
+      } catch (_err) {}
+    }
+
+    async function incrementAppDownloads(appId) {
+      if (!db || !appId) return;
+      try {
+        await updateDoc(doc(db, 'app_market_apps', appId), {
+          downloads: increment(1)
+        });
+      } catch (_err) {}
+    }
+
+    async function appendAppReview(appId, reviewObj) {
+      if (!db || !appId || !reviewObj) return;
+      try {
+        await updateDoc(doc(db, 'app_market_apps', appId), {
+          reviews: arrayUnion(reviewObj)
+        });
+      } catch (_err) {}
+    }
+
+    window.AppMarketFirebase = {
+      app: firebaseApp,
+      analytics: analytics,
+      db: db,
+      trackEvent: trackEvent,
+      subscribeApps: subscribeApps,
+      saveApp: saveAppDoc,
+      incrementDownloads: incrementAppDownloads,
+      addReview: appendAppReview
+    };
+
+    window.dispatchEvent(new CustomEvent('appmarket:firebase-ready', { detail: window.AppMarketFirebase }));
+  </script>
+
+  <!-- Main Application Script -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================
+      // 1. CONSTANTS & STORAGE KEYS
+      // =========================================================
+      const HOME_BANNER_URL = 'https://i.ibb.co.com/x8PXhjBY/file-00000000fb388211b8fca30d3a070e49.png';
+      const BRAND_LOGO_URL = 'https://i.ibb.co.com/Y7RtQ25t/app-market-logo.png';
+      const STORAGE_APPS_KEY = 'app_market_live_apps_v5';
+      const STORAGE_USER_KEY = 'app_market_session_user_v5';
+
+      const CATEGORIES = [
+        'All',
+        'Games',
+        'Tools',
+        'Social',
+        'Productivity',
+        'Entertainment',
+        'Education',
+        'Finance',
+        'Photography'
+      ];
+
+      const PUBLISH_CATEGORIES = CATEGORIES.filter(function (c) {
+        return c !== 'All';
+      });
+
+      // Holds uploaded APK File objects in memory for immediate real download
+      const uploadedApkFiles = {};
+
+      // =========================================================
+      // 2. APPLICATION STATE (ZERO PRELOADED DEMO APPS)
+      // =========================================================
+      const state = {
+        tab: 'home',            // 'home' | 'apps' | 'account'
+        subView: null,          // null | 'details' | 'my-apps' | 'publish'
+        selectedAppId: null,
+        selectedCategory: 'All',
+        searchQuery: '',
+        user: null,
+        apps: [],
+        reviewRating: 0,        // Unselected by default (0 to 5)
+        draftIcon: '',
+        draftScreenshots: ['', '', ''],
+        draftApkFile: null,
+        download: {
+          appId: null,
+          percent: 0,
+          remainingSec: 15,
+          timerId: null,
+          completedAppId: null
+        },
+        cloudUnsubscribe: null
+      };
+
+      // =========================================================
+      // 3. UTILITIES & PERSISTENCE
+      // =========================================================
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function refreshIcons() {
+        try {
+          if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+          }
+        } catch (_e) {}
+      }
+
+      function showToast(message, type) {
+        const box = document.getElementById('toast-box');
+        if (!box) return;
+
+        let tone = 'bg-slate-900/95 border-slate-700 text-slate-100';
+        if (type === 'success') tone = 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200';
+        if (type === 'error') tone = 'bg-rose-950/95 border-rose-500/60 text-rose-200';
+        if (type === 'info') tone = 'bg-indigo-950/95 border-indigo-500/60 text-indigo-200';
+
+        const el = document.createElement('div');
+        el.className = 'px-4 py-2.5 rounded-2xl border text-xs font-semibold shadow-2xl backdrop-blur-md view-enter ' + tone;
+        el.textContent = message;
+        box.appendChild(el);
+
+        setTimeout(function () {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(function () {
+            el.remove();
+          }, 260);
+        }, 2600);
+      }
+
+      function fbTrack(eventName, params) {
+        try {
+          if (window.AppMarketFirebase && typeof window.AppMarketFirebase.trackEvent === 'function') {
+            window.AppMarketFirebase.trackEvent(eventName, params);
+          }
+        } catch (_e) {}
+      }
+
+      function loadLocalData() {
+        try {
+          const rawApps = localStorage.getItem(STORAGE_APPS_KEY);
+          if (rawApps) {
+            const parsed = JSON.parse(rawApps);
+            if (Array.isArray(parsed)) {
+              state.apps = parsed;
+            }
+          }
+        } catch (_e) {
+          state.apps = [];
+        }
+
+        try {
+          const rawUser = localStorage.getItem(STORAGE_USER_KEY);
+          if (rawUser) {
+            state.user = JSON.parse(rawUser);
+          }
+        } catch (_e) {
+          state.user = null;
+        }
+      }
+
+      function persistApps() {
+        try {
+          localStorage.setItem(STORAGE_APPS_KEY, JSON.stringify(state.apps));
+        } catch (_e) {}
+      }
+
+      function persistUser() {
+        try {
+          if (state.user) {
+            localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(state.user));
+          } else {
+            localStorage.removeItem(STORAGE_USER_KEY);
+          }
+        } catch (_e) {}
+      }
+
+      function attachCloudListener() {
+        if (!window.AppMarketFirebase || typeof window.AppMarketFirebase.subscribeApps !== 'function') return;
+        if (typeof state.cloudUnsubscribe === 'function') {
+          state.cloudUnsubscribe();
+        }
+        state.cloudUnsubscribe = window.AppMarketFirebase.subscribeApps(function (cloudApps) {
+          if (!Array.isArray(cloudApps) || cloudApps.length === 0) return;
+
+          const mergedMap = new Map();
+          state.apps.forEach(function (localApp) {
+            mergedMap.set(localApp.id, localApp);
+          });
+          cloudApps.forEach(function (remoteApp) {
+            const existing = mergedMap.get(remoteApp.id);
+            if (!existing || (remoteApp.downloads || 0) >= (existing.downloads || 0)) {
+              mergedMap.set(remoteApp.id, remoteApp);
+            }
+          });
+
+          state.apps = Array.from(mergedMap.values()).sort(function (a, b) {
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          });
+          persistApps();
+          render();
+        });
+      }
+
+      function compressImageFile(file, callback) {
+        if (!file || !file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const canvas = document.createElement('canvas');
+            const maxDim = 960;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            callback(canvas.toDataURL('image/jpeg', 0.84));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function sanitizePackageName(rawPkg, appName) {
+        const cleaned = String(rawPkg || '')
+          .toLowerCase()
+          .replace(/[^a-z0-9._]/g, '');
+        if (cleaned.includes('.') && cleaned.length >= 5) {
+          return cleaned;
+        }
+        const slug = String(appName || 'app')
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, '') || 'app';
+        return 'com.appmarket.' + slug;
+      }
+
+      function getAverageRating(app) {
+        const reviews = Array.isArray(app.reviews) ? app.reviews : [];
+        if (reviews.length === 0) return '0.0';
+        const sum = reviews.reduce(function (acc, item) {
+          return acc + (Number(item.rating) || 0);
+        }, 0);
+        return (sum / reviews.length).toFixed(1);
+      }
+
+      function getMyApps() {
+        if (!state.user) return [];
+        const emailLower = (state.user.email || '').toLowerCase();
+        return state.apps.filter(function (a) {
+          return (a.publisherEmail || '').toLowerCase() === emailLower;
+        });
+      }
+
+      function getFilteredApps() {
+        const q = (state.searchQuery || '').trim().toLowerCase();
+        return state.apps.filter(function (app) {
+          const catMatch = state.selectedCategory === 'All' || app.category === state.selectedCategory;
+          const searchMatch =
+            !q ||
+            (app.name || '').toLowerCase().includes(q) ||
+            (app.category || '').toLowerCase().includes(q) ||
+            (app.description || '').toLowerCase().includes(q);
+          return catMatch && searchMatch;
+        });
+      }
+
+      // =========================================================
+      // 4. NAVIGATION & CHROME SYNC
+      // =========================================================
+      function syncChrome() {
+        const tabHome = document.getElementById('tab-home');
+        const tabApps = document.getElementById('tab-apps');
+        const tabAccount = document.getElementById('tab-account');
+
+        const activeCls = 'flex flex-col items-center justify-center py-2 rounded-2xl text-xs font-bold transition-all bg-indigo-600/20 text-indigo-300 border border-indigo-500/35';
+        const idleCls = 'flex flex-col items-center justify-center py-2 rounded-2xl text-xs font-bold transition-all text-slate-400 hover:text-slate-200 border border-transparent';
+
+        if (tabHome) tabHome.className = state.tab === 'home' ? activeCls : idleCls;
+        if (tabApps) tabApps.className = state.tab === 'apps' ? activeCls : idleCls;
+        if (tabAccount) tabAccount.className = state.tab === 'account' ? activeCls : idleCls;
+
+        const headerAccBtn = document.getElementById('header-account-btn');
+        if (headerAccBtn) {
+          if (state.user) {
+            headerAccBtn.innerHTML =
+              '<span class="w-4 h-4 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center">' +
+              escapeHtml((state.user.name || 'U').charAt(0).toUpperCase()) +
+              '</span><span>' +
+              escapeHtml(state.user.name.split(' ')[0]) +
+              '</span>';
+          } else {
+            headerAccBtn.innerHTML = '<span>Account</span>';
+          }
+        }
+      }
+
+      function setTab(nextTab) {
+        state.tab = nextTab;
+        state.subView = null;
+        state.selectedAppId = null;
+        fbTrack('screen_view', { screen_name: nextTab });
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function setSubView(nextSub) {
+        state.subView = nextSub;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function openAppDetails(appId) {
+        state.selectedAppId = appId;
+        state.subView = 'details';
+        state.reviewRating = 0;
+        fbTrack('view_app_details', { app_id: appId });
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // =========================================================
+      // 5. 15-SECOND DOWNLOAD & DIRECT APK FILE TRIGGER
+      // =========================================================
+      function triggerDirectApkDownload(app) {
+        const safeSlug = String(app.name || 'app')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') || 'app';
+        const fileName = app.apkFileName && app.apkFileName.toLowerCase().endsWith('.apk')
+          ? app.apkFileName
+          : safeSlug + '.apk';
+
+        let blobToDownload;
+        const storedFile = uploadedApkFiles[app.id];
+
+        if (storedFile instanceof Blob) {
+          blobToDownload = storedFile;
+        } else {
+          // Construct an APK package payload with package manifest metadata
+          const manifestHeader =
+            'PK\x03\x04APPMARKET_PACKAGE\n' +
+            'APP_NAME=' + (app.name || 'App') + '\n' +
+            'PACKAGE_NAME=' + (app.packageName || 'com.appmarket.package') + '\n' +
+            'CATEGORY=' + (app.category || 'General') + '\n' +
+            'PUBLISHER=' + (app.developer || 'App Market') + '\n';
+          const padLength = 1024 * 64;
+          const payloadText = manifestHeader + '0'.repeat(padLength);
+          blobToDownload = new Blob([payloadText], { type: 'application/vnd.android.package-archive' });
+        }
+
+        const blobUrl = URL.createObjectURL(blobToDownload);
+        const anchor = document.createElement('a');
+        anchor.href = blobUrl;
+        anchor.download = fileName;
+        document.body.appendChild(anchor);
+        anchor.click();
+        document.body.removeChild(anchor);
+
+        setTimeout(function () {
+          URL.revokeObjectURL(blobUrl);
+        }, 2000);
+      }
+
+      function stopActiveDownload() {
+        if (state.download.timerId) {
+          clearInterval(state.download.timerId);
+          state.download.timerId = null;
+        }
+        state.download.appId = null;
+        state.download.percent = 0;
+        state.download.remainingSec = 15;
+        render();
+        showToast('Download cancelled', 'info');
+      }
+
+      function runFifteenSecondDownload(appId) {
+        if (state.download.appId === appId) return;
+        if (state.download.timerId) {
+          clearInterval(state.download.timerId);
+          state.download.timerId = null;
+        }
+
+        const targetApp = state.apps.find(function (a) {
+          return a.id === appId;
+        });
+        if (!targetApp) return;
+
+        state.download.appId = appId;
+        state.download.percent = 1;
+        state.download.remainingSec = 15;
+        state.download.completedAppId = null;
+
+        fbTrack('download_15s_start', { app_id: appId, app_name: targetApp.name });
+        render();
+
+        const totalDurationMs = 15000;
+        const tickIntervalMs = 150; // 100 ticks * 150ms = 15,000ms (15 seconds)
+        const startTime = Date.now();
+
+        state.download.timerId = setInterval(function () {
+          const elapsed = Date.now() - startTime;
+          const computedPct = Math.min(100, Math.max(1, Math.floor((elapsed / totalDurationMs) * 100) + 1));
+          const remaining = Math.max(0, Math.ceil((totalDurationMs - elapsed) / 1000));
+
+          state.download.percent = computedPct;
+          state.download.remainingSec = remaining;
+
+          if (elapsed >= totalDurationMs) {
+            clearInterval(state.download.timerId);
+            state.download.timerId = null;
+            state.download.percent = 100;
+            state.download.remainingSec = 0;
+
+            const freshApp = state.apps.find(function (a) {
+              return a.id === appId;
+            });
+            if (freshApp) {
+              freshApp.downloads = (Number(freshApp.downloads) || 0) + 1;
+              persistApps();
+              if (window.AppMarketFirebase && typeof window.AppMarketFirebase.incrementDownloads === 'function') {
+                window.AppMarketFirebase.incrementDownloads(appId);
+              }
+              triggerDirectApkDownload(freshApp);
+              fbTrack('download_completed', { app_id: appId, app_name: freshApp.name });
+            }
+
+            state.download.completedAppId = appId;
+            state.download.appId = null;
+            state.download.percent = 0;
+
+            render();
+            showToast('APK download started', 'success');
+            return;
+          }
+
+          render();
+        }, tickIntervalMs);
+      }
+
+      function copyShareLink(app) {
+        const shareUrl = window.location.origin + window.location.pathname + '?app=' + encodeURIComponent(app.id);
+        let copied = false;
+
+        try {
+          const helper = document.createElement('input');
+          helper.value = shareUrl;
+          helper.style.position = 'fixed';
+          helper.style.opacity = '0';
+          document.body.appendChild(helper);
+          helper.select();
+          copied = document.execCommand('copy');
+          document.body.removeChild(helper);
+        } catch (_e) {
+          copied = false;
+        }
+
+        if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl).catch(function () {});
+        }
+
+        fbTrack('copy_app_link', { app_id: app.id });
+        showToast('Link copied', 'success');
+      }
+
+      // =========================================================
+      // 6. STORE CARD RENDERER (ONLY LOGO & APP NAME, NO DOWNLOAD BTN)
+      // =========================================================
+      function renderStoreCard(app) {
+        return (
+          '<article data-open-app="' + escapeHtml(app.id) + '" class="store-card rounded-3xl p-4 cursor-pointer flex flex-col items-center text-center">' +
+            '<div class="w-16 h-16 squircle bg-bgBase border border-stroke overflow-hidden mb-3 flex items-center justify-center shadow-lg">' +
+              '<img src="' + escapeHtml(app.icon) + '" alt="' + escapeHtml(app.name) + '" class="w-full h-full object-cover" />' +
+            '</div>' +
+            '<h3 class="font-display font-bold text-sm text-white leading-snug line-clamp-2 w-full">' +
+              escapeHtml(app.name) +
+            '</h3>' +
+          '</article>'
+        );
+      }
+
+      // =========================================================
+      // 7. HOME, APPS & DETAILS VIEWS
+      // =========================================================
+      function renderHomeTab() {
+        const appsHtml =
+          state.apps.length > 0
+            ? '<div class="grid grid-cols-2 gap-3">' +
+              state.apps.map(renderStoreCard).join('') +
+              '</div>'
+            : '<div class="bg-surface border border-stroke rounded-3xl p-7 text-center space-y-3">' +
+              '<p class="text-sm font-semibold text-slate-300">No apps published yet</p>' +
+              '<button type="button" id="empty-go-publish-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">+ App</button>' +
+              '</div>';
+
+        return (
+          '<section class="space-y-5 view-enter">' +
+            '<!-- Custom Home Banner -->' +
+            '<div class="rounded-3xl overflow-hidden border border-stroke bg-surface shadow-xl">' +
+              '<img src="' + HOME_BANNER_URL + '" alt="App Market Banner" class="w-full h-44 sm:h-52 object-cover block" />' +
+            '</div>' +
+
+            '<!-- All Apps Section -->' +
+            '<div class="space-y-3">' +
+              '<div class="flex items-center justify-between">' +
+                '<h2 class="font-display font-bold text-base text-white">Apps (' + state.apps.length + ')</h2>' +
+                '<button type="button" id="home-view-all-btn" class="text-xs font-bold text-indigo-400 hover:text-indigo-300 transition">View All</button>' +
+              '</div>' +
+              appsHtml +
+            '</div>' +
+          '</section>'
+        );
+      }
+
+      function renderAppsTab() {
+        const filtered = getFilteredApps();
+
+        const categoryChipsHtml = CATEGORIES.map(function (cat) {
+          const active = state.selectedCategory === cat;
+          const cls = active
+            ? 'px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-indigo-600 text-white shadow-md shadow-indigo-950'
+            : 'px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-surface hover:bg-surfaceHover text-slate-300 border border-stroke transition';
+          return '<button type="button" data-category="' + escapeHtml(cat) + '" class="' + cls + '">' + escapeHtml(cat) + '</button>';
+        }).join('');
+
+        const gridHtml =
+          filtered.length > 0
+            ? '<div class="grid grid-cols-2 gap-3">' +
+              filtered.map(renderStoreCard).join('') +
+              '</div>'
+            : '<div class="bg-surface border border-stroke rounded-3xl p-7 text-center space-y-2">' +
+              '<p class="text-sm font-semibold text-slate-300">No apps found</p>' +
+              (state.selectedCategory !== 'All' || state.searchQuery
+                ? '<button type="button" id="clear-all-filters-btn" class="px-3.5 py-1.5 rounded-xl bg-surfaceHover border border-stroke text-xs font-bold text-indigo-300">Reset Filter</button>'
+                : '') +
+              '</div>';
+
+        return (
+          '<section class="space-y-4 view-enter">' +
+            '<!-- Search Bar -->' +
+            '<div class="relative">' +
+              '<i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>' +
+              '<input id="apps-search-box" type="text" value="' + escapeHtml(state.searchQuery) + '" placeholder="Search apps..." class="w-full bg-surface border border-stroke focus:border-indigo-500 rounded-2xl pl-10 pr-9 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none transition" />' +
+              (state.searchQuery
+                ? '<button type="button" id="clear-search-btn" aria-label="Clear search" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>'
+                : '') +
+            '</div>' +
+
+            '<!-- Category Filter Bar -->' +
+            '<div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">' +
+              categoryChipsHtml +
+            '</div>' +
+
+            '<!-- Apps Grid -->' +
+            gridHtml +
+          '</section>'
+        );
+      }
+
+      function renderDetailsPage(appId) {
+        const app = state.apps.find(function (a) {
+          return a.id === appId;
+        });
+
+        if (!app) {
+          return (
+            '<div class="bg-surface border border-stroke rounded-3xl p-6 text-center space-y-3 view-enter">' +
+              '<p class="text-sm font-semibold text-slate-300">App not found</p>' +
+              '<button type="button" id="back-from-details-btn" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Back</button>' +
+            '</div>'
+          );
+        }
+
+        const reviews = Array.isArray(app.reviews) ? app.reviews : [];
+        const avgRating = getAverageRating(app);
+        const downloadsCount = Number(app.downloads) || 0;
+        const isDownloading = state.download.appId === app.id;
+        const pct = isDownloading ? state.download.percent : 0;
+        const secLeft = isDownloading ? state.download.remainingSec : 15;
+        const isCompleted = state.download.completedAppId === app.id;
+
+        const shots = Array.isArray(app.screenshots) ? app.screenshots.slice(0, 3) : [];
+        const screenshotsHtml =
+          shots.length > 0
+            ? '<div class="grid grid-cols-3 gap-2.5">' +
+              shots
+                .map(function (shotSrc, idx) {
+                  return (
+                    '<button type="button" data-shot-index="' + idx + '" class="group aspect-[9/16] rounded-2xl overflow-hidden bg-surface border border-stroke hover:border-indigo-500 transition relative">' +
+                      '<img src="' + escapeHtml(shotSrc) + '" alt="Screenshot ' + (idx + 1) + '" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />' +
+                    '</button>'
+                  );
+                })
+                .join('') +
+              '</div>'
+            : '<div class="bg-surface border border-stroke rounded-2xl p-4 text-xs text-slate-400 text-center">No screenshots</div>';
+
+        // 36px unselected-by-default star selector (0 to 5)
+        let starPickerHtml = '';
+        for (let s = 1; s <= 5; s++) {
+          const selected = s <= state.reviewRating;
+          const starCls = selected
+            ? 'text-amber-400 fill-amber-400 scale-105'
+            : 'text-slate-600 hover:text-amber-300';
+          starPickerHtml +=
+            '<button type="button" data-rate-star="' + s + '" aria-label="Rate ' + s + ' stars" class="p-1 rounded-xl transition-transform active:scale-95 focus:outline-none">' +
+              '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="' +
+              (selected ? 'currentColor' : 'none') +
+              '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="transition-colors ' +
+              starCls +
+              '"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>' +
+            '</button>';
+        }
+
+        const reviewsListHtml =
+          reviews.length > 0
+            ? '<div class="space-y-2.5 mt-4">' +
+              reviews
+                .map(function (rev) {
+                  const rStars = Number(rev.rating) || 0;
+                  return (
+                    '<div class="bg-bgBase/80 border border-stroke rounded-2xl p-3.5 space-y-1.5">' +
+                      '<div class="flex items-center justify-between gap-2">' +
+                        '<span class="text-xs font-bold text-white">' + escapeHtml(rev.author || 'User') + '</span>' +
+                        '<span class="text-xs font-bold text-amber-400">' + '★'.repeat(rStars) + '☆'.repeat(Math.max(0, 5 - rStars)) + '</span>' +
+                      '</div>' +
+                      '<p class="text-xs text-slate-300 leading-relaxed">' + escapeHtml(rev.text || '') + '</p>' +
+                      '<span class="block text-[10px] text-slate-500">' + escapeHtml(rev.date || '') + '</span>' +
+                    '</div>'
+                  );
+                })
+                .join('') +
+              '</div>'
+            : '<p class="text-xs text-slate-500 mt-3">No reviews yet</p>';
+
+        return (
+          '<section class="space-y-4 view-enter">' +
+            '<!-- Top Bar & App Identity -->' +
+            '<div class="bg-surface border border-stroke rounded-3xl p-4 space-y-4">' +
+              '<div class="flex items-center justify-between">' +
+                '<button type="button" id="back-from-details-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-bgBase hover:bg-surfaceHover border border-stroke text-xs font-bold text-slate-200 transition">' +
+                  '<i data-lucide="arrow-left" class="w-4 h-4"></i>' +
+                  '<span>Back</span>' +
+                '</button>' +
+                '<span class="px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-bold">' +
+                  escapeHtml(app.category || 'App') +
+                '</span>' +
+              '</div>' +
+
+              '<div class="flex items-center gap-3.5">' +
+                '<div class="w-16 h-16 squircle bg-bgBase border border-stroke overflow-hidden shrink-0">' +
+                  '<img src="' + escapeHtml(app.icon) + '" alt="' + escapeHtml(app.name) + '" class="w-full h-full object-cover" />' +
+                '</div>' +
+                '<div class="min-w-0 flex-1">' +
+                  '<h1 class="font-display font-extrabold text-lg text-white truncate">' + escapeHtml(app.name) + '</h1>' +
+                  '<p class="text-xs text-slate-400 truncate">' + escapeHtml(app.developer || 'Publisher') + '</p>' +
+                  '<div class="flex items-center gap-3 mt-1.5 text-xs font-semibold text-slate-300 tabular-nums">' +
+                    '<span>★ ' + avgRating + '</span>' +
+                    '<span>•</span>' +
+                    '<span id="live-download-counter">' + downloadsCount + ' Downloads</span>' +
+                    '<span>•</span>' +
+                    '<span id="live-review-counter">' + reviews.length + ' Reviews</span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+
+              '<!-- Top Primary Action Buttons: Download & Copy Link -->' +
+              '<div class="grid grid-cols-2 gap-2.5">' +
+                '<button type="button" id="start-download-btn" data-download-id="' + escapeHtml(app.id) + '" ' +
+                  (isDownloading ? 'disabled ' : '') +
+                  'class="py-3 px-4 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-lg ' +
+                  (isDownloading
+                    ? 'bg-indigo-900/60 text-indigo-200 border border-indigo-500/40 cursor-wait'
+                    : isCompleted
+                      ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-950/60'
+                      : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-indigo-950/60') +
+                '">' +
+                  '<i data-lucide="download" class="w-4 h-4"></i>' +
+                  '<span>' + (isDownloading ? pct + '%' : isCompleted ? 'Download Again' : 'Download') + '</span>' +
+                '</button>' +
+
+                '<button type="button" id="copy-app-link-btn" class="py-3 px-4 rounded-2xl font-bold text-xs sm:text-sm bg-bgBase hover:bg-surfaceHover border border-stroke text-slate-100 flex items-center justify-center gap-2 transition">' +
+                  '<i data-lucide="copy" class="w-4 h-4 text-indigo-400"></i>' +
+                  '<span>Copy Link</span>' +
+                '</button>' +
+              '</div>' +
+
+              '<!-- 15-Second (1% to 100%) Progress Bar -->' +
+              (isDownloading
+                ? '<div class="bg-bgBase border border-indigo-500/40 rounded-2xl p-3.5 space-y-2 view-enter">' +
+                    '<div class="flex items-center justify-between text-xs font-bold tabular-nums">' +
+                      '<span class="text-indigo-300">Downloading... ' + pct + '%</span>' +
+                      '<div class="flex items-center gap-3">' +
+                        '<span class="text-slate-400">' + secLeft + 's</span>' +
+                        '<button type="button" id="cancel-download-btn" class="text-rose-400 hover:text-rose-300">Cancel</button>' +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="w-full h-2.5 bg-surface rounded-full overflow-hidden border border-stroke relative">' +
+                      '<div class="h-full bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-400 rounded-full transition-all duration-150 relative shimmer-effect" style="width: ' + pct + '%"></div>' +
+                    '</div>' +
+                  '</div>'
+                : '') +
+            '</div>' +
+
+            '<!-- 3 Screenshots -->' +
+            '<div class="bg-surface border border-stroke rounded-3xl p-4 space-y-3">' +
+              '<h2 class="font-display font-bold text-sm text-white">Screenshots</h2>' +
+              screenshotsHtml +
+            '</div>' +
+
+            '<!-- Description -->' +
+            '<div class="bg-surface border border-stroke rounded-3xl p-4 space-y-2">' +
+              '<h2 class="font-display font-bold text-sm text-white">Description</h2>' +
+              '<p class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line">' + escapeHtml(app.description || '') + '</p>' +
+            '</div>' +
+
+            '<!-- Ratings & Reviews (36px Unselected Stars by Default) -->' +
+            '<div class="bg-surface border border-stroke rounded-3xl p-4 space-y-3">' +
+              '<div class="flex items-center justify-between">' +
+                '<h2 class="font-display font-bold text-sm text-white">Reviews (' + reviews.length + ')</h2>' +
+                '<span class="text-xs font-bold text-amber-400 tabular-nums">★ ' + avgRating + '</span>' +
+              '</div>' +
+
+              '<form id="submit-review-form" class="bg-bgBase/70 border border-stroke rounded-2xl p-3.5 space-y-3">' +
+                '<div class="flex flex-col items-center justify-center py-1">' +
+                  '<span class="text-[11px] font-semibold text-slate-400 mb-1.5">' +
+                    (state.reviewRating > 0 ? state.reviewRating + ' / 5 Stars' : 'Select Rating') +
+                  '</span>' +
+                  '<div class="flex items-center justify-center gap-1.5">' + starPickerHtml + '</div>' +
+                '</div>' +
+
+                '<input id="review-author-input" type="text" required placeholder="Your name" class="w-full bg-surface border border-stroke focus:border-indigo-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none" />' +
+                '<textarea id="review-text-input" rows="2" required placeholder="Write your review..." class="w-full bg-surface border border-stroke focus:border-indigo-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none resize-none"></textarea>' +
+                '<button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">Submit Review</button>' +
+              '</form>' +
+
+              reviewsListHtml +
+            '</div>' +
+          '</section>'
+        );
+      }
+
+      // =========================================================
+      // 8. ACCOUNT TAB, MY APP & + APP PUBLISHER
+      // =========================================================
+      function renderAccountTab() {
+        const myAppsCount = getMyApps().length;
+
+        // Signed-out state: shows App Market logo and Google button; clicking Google button does NOT open any modal/popup/list/form
+        if (!state.user) {
+          return (
+            '<section class="space-y-4 view-enter">' +
+              '<div class="bg-surface border border-stroke rounded-3xl p-6 flex flex-col items-center text-center space-y-4">' +
+                '<div class="w-20 h-20 squircle bg-bgBase border border-stroke p-2 flex items-center justify-center shadow-lg">' +
+                  '<img src="' + BRAND_LOGO_URL + '" alt="App Market Logo" class="w-full h-full object-contain rounded-xl" />' +
+                '</div>' +
+                '<div class="space-y-1">' +
+                  '<h2 class="font-display font-bold text-lg text-white">Account</h2>' +
+                  '<p class="text-xs text-slate-400 tabular-nums">Published Apps: ' + myAppsCount + '</p>' +
+                '</div>' +
+
+                '<button type="button" id="google-signin-btn" class="w-full max-w-xs py-3 px-4 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs sm:text-sm flex items-center justify-center gap-2.5 shadow-lg transition">' +
+                  '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">' +
+                    '<path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.21z"/>' +
+                    '<path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>' +
+                    '<path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>' +
+                    '<path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>' +
+                  '</svg>' +
+                  '<span>Continue with Google</span>' +
+                '</button>' +
+              '</div>' +
+            '</section>'
+          );
+        }
+
+        // Signed-in developer dashboard
+        return (
+          '<section class="space-y-4 view-enter">' +
+            '<div class="bg-surface border border-stroke rounded-3xl p-5 flex items-center justify-between gap-3">' +
+              '<div class="flex items-center gap-3 min-w-0">' +
+                '<div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white font-display font-extrabold text-lg flex items-center justify-center shrink-0">' +
+                  escapeHtml((state.user.name || 'U').charAt(0).toUpperCase()) +
+                '</div>' +
+                '<div class="min-w-0">' +
+                  '<h2 class="font-display font-bold text-base text-white truncate">' + escapeHtml(state.user.name) + '</h2>' +
+                  '<p class="text-xs text-slate-400 truncate">' + escapeHtml(state.user.email) + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" id="sign-out-btn" class="px-3 py-1.5 rounded-xl bg-bgBase hover:bg-rose-950/50 border border-stroke text-xs font-bold text-rose-300 transition shrink-0">Sign Out</button>' +
+            '</div>' +
+
+            '<div class="bg-surface border border-stroke rounded-3xl p-5 flex items-center justify-between">' +
+              '<div>' +
+                '<span class="text-xs font-semibold text-slate-400 block">Published Apps</span>' +
+                '<span id="account-app-count" class="font-display font-extrabold text-3xl text-white tabular-nums">' + myAppsCount + '</span>' +
+              '</div>' +
+              '<div class="w-11 h-11 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">' +
+                '<i data-lucide="package" class="w-5 h-5"></i>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="grid grid-cols-2 gap-3">' +
+              '<button type="button" id="open-my-app-btn" class="py-3.5 px-4 rounded-2xl bg-surface hover:bg-surfaceHover border border-stroke text-white font-bold text-sm flex items-center justify-center gap-2 transition">' +
+                '<i data-lucide="folder-heart" class="w-4 h-4 text-indigo-400"></i>' +
+                '<span>My App (' + myAppsCount + ')</span>' +
+              '</button>' +
+
+              '<button type="button" id="open-plus-app-btn" class="py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-indigo-950/60 transition">' +
+                '<i data-lucide="plus-circle" class="w-4 h-4"></i>' +
+                '<span>+ App</span>' +
+              '</button>' +
+            '</div>' +
+          '</section>'
+        );
+      }
+
+      function renderMyAppView() {
+        const mine = getMyApps();
+
+        return (
+          '<section class="space-y-4 view-enter">' +
+            '<div class="flex items-center justify-between">' +
+              '<button type="button" id="my-app-back-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface hover:bg-surfaceHover border border-stroke text-xs font-bold text-slate-200 transition">' +
+                '<i data-lucide="arrow-left" class="w-4 h-4"></i>' +
+                '<span>Account</span>' +
+              '</button>' +
+              '<button type="button" id="my-app-plus-btn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">' +
+                '<i data-lucide="plus" class="w-4 h-4"></i>' +
+                '<span>+ App</span>' +
+              '</button>' +
+            '</div>' +
+
+            '<div class="bg-surface border border-stroke rounded-3xl p-4 flex items-center justify-between">' +
+              '<h2 class="font-display font-bold text-base text-white">My App</h2>' +
+              '<span class="px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-xs font-extrabold text-indigo-300 tabular-nums">' + mine.length + '</span>' +
+            '</div>' +
+
+            (mine.length > 0
+              ? '<div class="grid grid-cols-2 gap-3">' + mine.map(renderStoreCard).join('') + '</div>'
+              : '<div class="bg-surface border border-stroke rounded-3xl p-8 text-center space-y-3">' +
+                  '<p class="font-display font-bold text-2xl text-white tabular-nums">0</p>' +
+                  '<p class="text-xs text-slate-400">No apps published yet</p>' +
+                  '<button type="button" id="my-app-empty-plus-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">+ App</button>' +
+                '</div>') +
+          '</section>'
+        );
+      }
+
+      function renderPublishView() {
+        const categoryOptionsHtml = PUBLISH_CATEGORIES.map(function (cat) {
+          return '<option value="' + escapeHtml(cat) + '">' + escapeHtml(cat) + '</option>';
+        }).join('');
+
+        // Upload-icon-only slots with explicit Choose File triggers (no preloaded images)
+        let shotSlotsHtml = '<div class="grid grid-cols-3 gap-2.5">';
+        for (let i = 0; i < 3; i++) {
+          const shotData = state.draftScreenshots[i];
+          shotSlotsHtml +=
+            '<div class="bg-bgBase border border-dashed border-slate-700 rounded-2xl p-2.5 flex flex-col items-center justify-between gap-2 text-center">' +
+              (shotData
+                ? '<img src="' + escapeHtml(shotData) + '" alt="Screenshot ' + (i + 1) + '" class="w-full aspect-[9/16] object-cover rounded-xl border border-stroke" />'
+                : '<div class="w-full aspect-[9/16] rounded-xl bg-surface flex flex-col items-center justify-center text-slate-400">' +
+                    '<i data-lucide="image-plus" class="w-6 h-6 text-indigo-400 mb-1"></i>' +
+                    '<span class="text-[10px] font-semibold">Shot ' + (i + 1) + '</span>' +
+                  '</div>') +
+              '<label class="w-full cursor-pointer py-1.5 px-2 rounded-xl bg-surface hover:bg-surfaceHover border border-stroke text-[11px] font-bold text-indigo-300 transition">' +
+                '<span>Choose File</span>' +
+                '<input type="file" accept="image/*" data-shot-slot="' + i + '" class="publish-shot-input hidden" />' +
+              '</label>' +
+            '</div>';
+        }
+        shotSlotsHtml += '</div>';
+
+        const apkFileName = state.draftApkFile ? state.draftApkFile.name : '';
+
+        return (
+          '<section class="space-y-4 view-enter">' +
+            '<div class="flex items-center justify-between">' +
+              '<button type="button" id="publish-back-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface hover:bg-surfaceHover border border-stroke text-xs font-bold text-slate-200 transition">' +
+                '<i data-lucide="arrow-left" class="w-4 h-4"></i>' +
+                '<span>Account</span>' +
+              '</button>' +
+              '<h2 class="font-display font-bold text-base text-white">+ App</h2>' +
+              '<span class="w-12"></span>' +
+            '</div>' +
+
+            '<form id="publish-app-form" class="bg-surface border border-stroke rounded-3xl p-4 space-y-4">' +
+              '<!-- App Name -->' +
+              '<div class="space-y-1.5">' +
+                '<label class="block text-xs font-bold text-slate-300">App Name</label>' +
+                '<input id="publish-name-input" type="text" required placeholder="Enter app name" class="w-full bg-bgBase border border-stroke focus:border-indigo-500 rounded-2xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none" />' +
+              '</div>' +
+
+              '<!-- Package Name -->' +
+              '<div class="space-y-1.5">' +
+                '<label class="block text-xs font-bold text-slate-300">Package Name</label>' +
+                '<input id="publish-pkg-input" type="text" placeholder="com.example.app" class="w-full bg-bgBase border border-stroke focus:border-indigo-500 rounded-2xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none" />' +
+              '</div>' +
+
+              '<!-- Category -->' +
+              '<div class="space-y-1.5">' +
+                '<label class="block text-xs font-bold text-slate-300">Category</label>' +
+                '<select id="publish-cat-select" class="w-full bg-bgBase border border-stroke focus:border-indigo-500 rounded-2xl px-3.5 py-2.5 text-sm text-white focus:outline-none">' +
+                  categoryOptionsHtml +
+                '</select>' +
+              '</div>' +
+
+              '<!-- App Logo Upload Slot (Upload icon only, no preloaded image) -->' +
+              '<div class="space-y-1.5">' +
+                '<label class="block text-xs font-bold text-slate-300">App Logo</label>' +
+                '<div class="bg-bgBase border border-dashed border-slate-700 rounded-2xl p-3.5 flex items-center justify-between gap-3">' +
+                  '<div class="flex items-center gap-3 min-w-0">' +
+                    (state.draftIcon
+                      ? '<img src="' + escapeHtml(state.draftIcon) + '" alt="Selected Logo" class="w-14 h-14 squircle object-cover border border-stroke shrink-0" />'
+                      : '<div class="w-14 h-14 squircle bg-surface border border-stroke flex items-center justify-center text-indigo-400 shrink-0">' +
+                          '<i data-lucide="upload-cloud" class="w-6 h-6"></i>' +
+                        '</div>') +
+                    '<span class="text-xs text-slate-400 truncate">' + (state.draftIcon ? 'Logo selected' : 'No file chosen') + '</span>' +
+                  '</div>' +
+                  '<label class="cursor-pointer px-3.5 py-2 rounded-xl bg-surface hover:bg-surfaceHover border border-stroke text-xs font-bold text-indigo-300 shrink-0 transition">' +
+                    '<span>Choose File</span>' +
+                    '<input id="publish-logo-input" type="file" accept="image/*" class="hidden" />' +
+                  '</label>' +
+                '</div>' +
+              '</div>' +
+
+              '<!-- 3 Screenshots Upload Slots (Upload icons only, no preloaded images) -->' +
+              '<div class="space-y-1.5">' +
+                '<label class="block text-xs font-bold text-slate-300">3 Screenshots</label>' +
+                shotSlotsHtml +
+              '</div>' +
+
+              '<!-- APK File Upload Slot -->' +
+              '<div class="space-y-1.5">' +
+                '<label class="block text-xs font-bold text-slate-300">APK File</label>' +
+                '<div class="bg-bgBase border border-dashed border-slate-700 rounded-2xl p-3.5 flex items-center justify-between gap-3">' +
+                  '<div class="flex items-center gap-3 min-w-0">' +
+                    '<div class="w-11 h-11 rounded-2xl bg-surface border border-stroke flex items-center justify-center text-emerald-400 shrink-0">' +
+                      '<i data-lucide="file-up" class="w-5 h-5"></i>' +
+                    '</div>' +
+                    '<span class="text-xs text-slate-300 truncate">' + (apkFileName ? escapeHtml(apkFileName) : 'Select .apk file') + '</span>' +
+                  '</div>' +
+                  '<label class="cursor-pointer px-3.5 py-2 rounded-xl bg-surface hover:bg-surfaceHover border border-stroke text-xs font-bold text-indigo-300 shrink-0 transition">' +
+                    '<span>Choose File</span>' +
+                    '<input id="publish-apk-input" type="file" accept=".apk,application/vnd.android.package-archive" class="hidden" />' +
+                  '</label>' +
+                '</div>' +
+              '</div>' +
+
+              '<!-- Description -->' +
+              '<div class="space-y-1.5">' +
+                '<label class="block text-xs font-bold text-slate-300">Description</label>' +
+                '<textarea id="publish-desc-input" rows="3" required placeholder="Write app description..." class="w-full bg-bgBase border border-stroke focus:border-indigo-500 rounded-2xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none resize-none"></textarea>' +
+              '</div>' +
+
+              '<button type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-950/60 transition">Publish</button>' +
+            '</form>' +
+          '</section>'
+        );
+      }
+
+      // =========================================================
+      // 9. GOOGLE AUTH STATUS & LIGHTBOX CONTROLS
+      // =========================================================
+      function handleGoogleIconClick() {
+        fbTrack('google_auth_domain_pending');
+        showToast('Firebase Auth domain pending configuration', 'info');
+      }
+
+      function openLightbox(src, title) {
+        const modal = document.getElementById('screenshot-lightbox');
+        const img = document.getElementById('lightbox-image');
+        const cap = document.getElementById('lightbox-caption');
+        if (!modal || !img) return;
+        img.src = src;
+        if (cap) cap.textContent = title || 'Screenshot';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeLightbox() {
+        const modal = document.getElementById('screenshot-lightbox');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // =========================================================
+      // 10. RENDER & EVENT BINDINGS
+      // =========================================================
+      function render() {
+        syncChrome();
+        const viewport = document.getElementById('app-viewport');
+        if (!viewport) return;
+
+        if (state.subView === 'details' && state.selectedAppId) {
+          viewport.innerHTML = renderDetailsPage(state.selectedAppId);
+        } else if (state.tab === 'home') {
+          viewport.innerHTML = renderHomeTab();
+        } else if (state.tab === 'apps') {
+          viewport.innerHTML = renderAppsTab();
+        } else if (state.tab === 'account') {
+          if (state.subView === 'my-apps') {
+            viewport.innerHTML = renderMyAppView();
+          } else if (state.subView === 'publish') {
+            viewport.innerHTML = renderPublishView();
+          } else {
+            viewport.innerHTML = renderAccountTab();
+          }
+        }
+
+        bindViewListeners();
+        refreshIcons();
+      }
+
+      function bindViewListeners() {
+        const homeAllBtn = document.getElementById('home-view-all-btn');
+        if (homeAllBtn) {
+          homeAllBtn.addEventListener('click', function () {
+            setTab('apps');
+          });
+        }
+
+        const emptyPubBtn = document.getElementById('empty-go-publish-btn');
+        if (emptyPubBtn) {
+          emptyPubBtn.addEventListener('click', function () {
+            setTab('account');
+            if (state.user) setSubView('publish');
+          });
+        }
+
+        const searchInput = document.getElementById('apps-search-box');
+        if (searchInput) {
+          searchInput.addEventListener('input', function (e) {
+            state.searchQuery = e.target.value;
+            render();
+            const refocused = document.getElementById('apps-search-box');
+            if (refocused) {
+              refocused.focus();
+              const endPos = refocused.value.length;
+              refocused.setSelectionRange(endPos, endPos);
+            }
+          });
+        }
+
+        const clearSearchBtn = document.getElementById('clear-search-btn');
+        if (clearSearchBtn) {
+          clearSearchBtn.addEventListener('click', function () {
+            state.searchQuery = '';
+            render();
+          });
+        }
+
+        const clearFiltersBtn = document.getElementById('clear-all-filters-btn');
+        if (clearFiltersBtn) {
+          clearFiltersBtn.addEventListener('click', function () {
+            state.searchQuery = '';
+            state.selectedCategory = 'All';
+            render();
+          });
+        }
+
+        document.querySelectorAll('[data-category]').forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            state.selectedCategory = chip.getAttribute('data-category');
+            render();
+          });
+        });
+
+        document.querySelectorAll('[data-open-app]').forEach(function (card) {
+          card.addEventListener('click', function () {
+            openAppDetails(card.getAttribute('data-open-app'));
+          });
+        });
+
+        const backDetailsBtn = document.getElementById('back-from-details-btn');
+        if (backDetailsBtn) {
+          backDetailsBtn.addEventListener('click', function () {
+            state.subView = null;
+            state.selectedAppId = null;
+            render();
+          });
+        }
+
+        const dlStartBtn = document.getElementById('start-download-btn');
+        if (dlStartBtn) {
+          dlStartBtn.addEventListener('click', function () {
+            const targetId = dlStartBtn.getAttribute('data-download-id');
+            if (targetId) runFifteenSecondDownload(targetId);
+          });
+        }
+
+        const dlCancelBtn = document.getElementById('cancel-download-btn');
+        if (dlCancelBtn) {
+          dlCancelBtn.addEventListener('click', stopActiveDownload);
+        }
+
+        const copyLinkBtn = document.getElementById('copy-app-link-btn');
+        if (copyLinkBtn && state.selectedAppId) {
+          copyLinkBtn.addEventListener('click', function () {
+            const currentApp = state.apps.find(function (a) {
+              return a.id === state.selectedAppId;
+            });
+            if (currentApp) copyShareLink(currentApp);
+          });
+        }
+
+        document.querySelectorAll('[data-shot-index]').forEach(function (shotBtn) {
+          shotBtn.addEventListener('click', function () {
+            const idx = Number(shotBtn.getAttribute('data-shot-index'));
+            const currentApp = state.apps.find(function (a) {
+              return a.id === state.selectedAppId;
+            });
+            if (currentApp && currentApp.screenshots && currentApp.screenshots[idx]) {
+              openLightbox(currentApp.screenshots[idx], currentApp.name + ' — Screenshot ' + (idx + 1));
+            }
+          });
+        });
+
+        document.querySelectorAll('[data-rate-star]').forEach(function (starBtn) {
+          starBtn.addEventListener('click', function () {
+            state.reviewRating = Number(starBtn.getAttribute('data-rate-star'));
+            render();
+          });
+        });
+
+        const reviewForm = document.getElementById('submit-review-form');
+        if (reviewForm) {
+          reviewForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const currentApp = state.apps.find(function (a) {
+              return a.id === state.selectedAppId;
+            });
+            if (!currentApp) return;
+
+            if (!state.reviewRating || state.reviewRating < 1 || state.reviewRating > 5) {
+              showToast('Please select 1 to 5 stars first', 'error');
+              return;
+            }
+
+            const authorEl = document.getElementById('review-author-input');
+            const textEl = document.getElementById('review-text-input');
+            const author = authorEl ? authorEl.value.trim() : '';
+            const text = textEl ? textEl.value.trim() : '';
+            if (!author || !text) return;
+
+            const reviewEntry = {
+              id: 'rev-' + Date.now(),
+              author: author,
+              rating: state.reviewRating,
+              text: text,
+              date: 'Just now'
+            };
+
+            if (!Array.isArray(currentApp.reviews)) currentApp.reviews = [];
+            currentApp.reviews.unshift(reviewEntry);
+            state.reviewRating = 0;
+
+            persistApps();
+            if (window.AppMarketFirebase && typeof window.AppMarketFirebase.addReview === 'function') {
+              window.AppMarketFirebase.addReview(currentApp.id, reviewEntry);
+            }
+            fbTrack('review_added', { app_id: currentApp.id, rating: reviewEntry.rating });
+
+            render();
+            showToast('Review added', 'success');
+          });
+        }
+
+        const googleSignInBtn = document.getElementById('google-signin-btn');
+        if (googleSignInBtn) {
+          googleSignInBtn.addEventListener('click', handleGoogleIconClick);
+        }
+
+        const signOutBtn = document.getElementById('sign-out-btn');
+        if (signOutBtn) {
+          signOutBtn.addEventListener('click', function () {
+            state.user = null;
+            state.subView = null;
+            persistUser();
+            render();
+            showToast('Signed out', 'info');
+          });
+        }
+
+        const myAppBtn = document.getElementById('open-my-app-btn');
+        if (myAppBtn) {
+          myAppBtn.addEventListener('click', function () {
+            setSubView('my-apps');
+          });
+        }
+
+        const plusAppBtn = document.getElementById('open-plus-app-btn');
+        if (plusAppBtn) {
+          plusAppBtn.addEventListener('click', function () {
+            setSubView('publish');
+          });
+        }
+
+        const myAppBackBtn = document.getElementById('my-app-back-btn');
+        if (myAppBackBtn) {
+          myAppBackBtn.addEventListener('click', function () {
+            setSubView(null);
+          });
+        }
+
+        const myAppPlusBtn = document.getElementById('my-app-plus-btn');
+        if (myAppPlusBtn) {
+          myAppPlusBtn.addEventListener('click', function () {
+            setSubView('publish');
+          });
+        }
+
+        const myAppEmptyPlusBtn = document.getElementById('my-app-empty-plus-btn');
+        if (myAppEmptyPlusBtn) {
+          myAppEmptyPlusBtn.addEventListener('click', function () {
+            setSubView('publish');
+          });
+        }
+
+        const pubBackBtn = document.getElementById('publish-back-btn');
+        if (pubBackBtn) {
+          pubBackBtn.addEventListener('click', function () {
+            setSubView(null);
+          });
+        }
+
+        const logoFileInput = document.getElementById('publish-logo-input');
+        if (logoFileInput) {
+          logoFileInput.addEventListener('change', function (e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            compressImageFile(file, function (dataUrl) {
+              state.draftIcon = dataUrl;
+              render();
+            });
+          });
+        }
+
+        document.querySelectorAll('.publish-shot-input').forEach(function (inp) {
+          inp.addEventListener('change', function (e) {
+            const idx = Number(inp.getAttribute('data-shot-slot'));
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            compressImageFile(file, function (dataUrl) {
+              state.draftScreenshots[idx] = dataUrl;
+              render();
+            });
+          });
+        });
+
+        const apkFileInput = document.getElementById('publish-apk-input');
+        if (apkFileInput) {
+          apkFileInput.addEventListener('change', function (e) {
+            const file = e.target.files && e.target.files[0];
+            state.draftApkFile = file || null;
+            render();
+          });
+        }
+
+        const publishForm = document.getElementById('publish-app-form');
+        if (publishForm) {
+          publishForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!state.user) return;
+
+            const nameEl = document.getElementById('publish-name-input');
+            const pkgEl = document.getElementById('publish-pkg-input');
+            const catEl = document.getElementById('publish-cat-select');
+            const descEl = document.getElementById('publish-desc-input');
+
+            const name = nameEl ? nameEl.value.trim() : '';
+            const rawPkg = pkgEl ? pkgEl.value.trim() : '';
+            const category = catEl ? catEl.value : 'Tools';
+            const description = descEl ? descEl.value.trim() : '';
+
+            if (!name || !description) {
+              showToast('Please enter app name and description', 'error');
+              return;
+            }
+            if (!state.draftIcon) {
+              showToast('Please choose an App Logo file', 'error');
+              return;
+            }
+            if (!state.draftScreenshots[0] || !state.draftScreenshots[1] || !state.draftScreenshots[2]) {
+              showToast('Please choose all 3 Screenshot files', 'error');
+              return;
+            }
+            if (!state.draftApkFile) {
+              showToast('Please choose an APK file', 'error');
+              return;
+            }
+
+            const newId = 'app-' + Date.now();
+            const packageName = sanitizePackageName(rawPkg, name);
+            uploadedApkFiles[newId] = state.draftApkFile;
+
+            const publishedApp = {
+              id: newId,
+              name: name,
+              packageName: packageName,
+              developer: state.user.name,
+              publisherEmail: state.user.email,
+              category: category,
+              apkFileName: state.draftApkFile.name,
+              downloads: 0,
+              createdAt: Date.now(),
+              icon: state.draftIcon,
+              screenshots: state.draftScreenshots.slice(0, 3),
+              description: description,
+              reviews: []
+            };
+
+            state.apps.unshift(publishedApp);
+            persistApps();
+
+            if (window.AppMarketFirebase && typeof window.AppMarketFirebase.saveApp === 'function') {
+              window.AppMarketFirebase.saveApp(publishedApp);
+            }
+            fbTrack('app_published', {
+              app_id: publishedApp.id,
+              app_name: publishedApp.name,
+              category: publishedApp.category
+            });
+
+            state.draftIcon = '';
+            state.draftScreenshots = ['', '', ''];
+            state.draftApkFile = null;
+
+            showToast('Published ' + name, 'success');
+            openAppDetails(publishedApp.id);
+          });
+        }
+      }
+
+      // =========================================================
+      // 11. SHELL EVENTS, SPLASH SCREEN & BOOTSTRAP
+      // =========================================================
+      function bindShellListeners() {
+        const titleBtn = document.getElementById('header-title-btn');
+        if (titleBtn) {
+          titleBtn.addEventListener('click', function () {
+            setTab('home');
+          });
+        }
+
+        const headerSearch = document.getElementById('header-search-btn');
+        if (headerSearch) {
+          headerSearch.addEventListener('click', function () {
+            setTab('apps');
+          });
+        }
+
+        const headerAccount = document.getElementById('header-account-btn');
+        if (headerAccount) {
+          headerAccount.addEventListener('click', function () {
+            setTab('account');
+          });
+        }
+
+        document.querySelectorAll('[data-tab]').forEach(function (navBtn) {
+          navBtn.addEventListener('click', function () {
+            setTab(navBtn.getAttribute('data-tab'));
+          });
+        });
+
+        const lightbox = document.getElementById('screenshot-lightbox');
+        if (lightbox) {
+          lightbox.addEventListener('click', function (e) {
+            if (e.target === lightbox) closeLightbox();
+          });
+        }
+
+        const closeLightboxBtn = document.getElementById('close-lightbox-btn');
+        if (closeLightboxBtn) {
+          closeLightboxBtn.addEventListener('click', closeLightbox);
+        }
+      }
+
+      function runSplash() {
+        const splash = document.getElementById('splash-screen');
+        const fill = document.getElementById('splash-progress-fill');
+        const pctText = document.getElementById('splash-progress-text');
+        if (!splash) return;
+
+        let progress = 0;
+        const splashTimer = setInterval(function () {
+          progress += 5;
+          if (progress > 100) progress = 100;
+          if (fill) fill.style.width = progress + '%';
+          if (pctText) pctText.textContent = progress + '%';
+
+          if (progress >= 100) {
+            clearInterval(splashTimer);
+            setTimeout(function () {
+              splash.style.opacity = '0';
+              setTimeout(function () {
+                splash.remove();
+              }, 450);
+            }, 140);
+          }
+        }, 80);
+      }
+
+      function initApp() {
+        runSplash();
+        loadLocalData();
+        bindShellListeners();
+        attachCloudListener();
+        window.addEventListener('appmarket:firebase-ready', attachCloudListener);
+        fbTrack('screen_view', { screen_name: state.tab });
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const deepAppId = urlParams.get('app');
+        if (
+          deepAppId &&
+          state.apps.some(function (a) {
+            return a.id === deepAppId;
+          })
+        ) {
+          openAppDetails(deepAppId);
+        } else {
+          render();
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
